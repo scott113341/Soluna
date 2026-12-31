@@ -950,6 +950,10 @@
     if (DEVELOPMENT) {
       refreshText.textColor = new Color("#ff0000", 100);
     }
+    const nextMidnight = new Date(NOW);
+    nextMidnight.setHours(24, 0, 0, 0);
+    const inFourHours = new Date(NOW.getTime() + 4 * 60 * 60 * 1e3);
+    widget.refreshAfterDate = nextMidnight < inFourHours ? nextMidnight : inFourHours;
     return widget;
   }
   async function getLocationInfo() {
