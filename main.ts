@@ -100,6 +100,13 @@ async function buildWidget() {
     refreshText.textColor = new Color("#ff0000", 100);
   }
 
+  // Refresh after midnight or in 4 hours, whichever is first. This is only the earliest
+  // time that a refresh can occur; iOS decides when it actually happens.
+  const nextMidnight = new Date(NOW);
+  nextMidnight.setHours(24, 0, 0, 0);
+  const inFourHours = new Date(NOW.getTime() + 4 * 60 * 60 * 1000);
+  widget.refreshAfterDate = nextMidnight < inFourHours ? nextMidnight : inFourHours;
+
   return widget;
 }
 
