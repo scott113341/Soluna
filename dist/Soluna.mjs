@@ -774,8 +774,8 @@
     }
   });
 
-  // main.mjs
-  var import_suncalc3 = __toESM(require_suncalc(), 1);
+  // main.ts
+  var import_suncalc3 = __toESM(require_suncalc());
 
   // node_modules/small-date/es/format.js
   function ownKeys(object, enumerableOnly) {
@@ -889,7 +889,7 @@
     }).join("");
   }
 
-  // main.mjs
+  // main.ts
   var NOW = /* @__PURE__ */ new Date();
   var ENVIRONMENT = "production";
   var DEVELOPMENT = ENVIRONMENT === "development";
@@ -970,6 +970,7 @@
         locationInfo = await lookupLocationInfo();
       }
     }
+    if (!locationInfo) throw new Error("Could not determine location");
     return locationInfo;
   }
   async function lookupLocationInfo() {
@@ -983,7 +984,7 @@
       cacheLocationInfo(locationInfo);
       return locationInfo;
     } catch (e) {
-      log(`Error looking up location: ${e.message}`);
+      log(`Error looking up location: ${errorMessage(e)}`);
       return null;
     }
   }
@@ -1001,7 +1002,7 @@
         );
       }
     } catch (e) {
-      log(`Error reading cached location: ${e.message}`);
+      log(`Error reading cached location: ${errorMessage(e)}`);
     }
     return null;
   }
@@ -1023,7 +1024,7 @@
     const sunset = st.sunsetEnd.value;
     const sunriseStr = p(sunrise.getHours()) + ":" + p(sunrise.getMinutes());
     const sunsetStr = p(sunset.getHours()) + ":" + p(sunset.getMinutes());
-    const dayLengthMs = sunset - sunrise;
+    const dayLengthMs = sunset.getTime() - sunrise.getTime();
     const dayLengthStr = lengthMsToHHMM(dayLengthMs);
     const mt = import_suncalc3.default.getMoonTimes(date, lat, lng, false);
     const moonriseStr = moonTimeStr(mt.rise);
@@ -1057,10 +1058,10 @@
     function delta(today, yesterday) {
       const todayMidnight = new Date(today);
       todayMidnight.setHours(0, 0, 0, 0);
-      const todayMsSinceMidnight = today - todayMidnight;
+      const todayMsSinceMidnight = today.getTime() - todayMidnight.getTime();
       const yesterdayMidnight = new Date(yesterday);
       yesterdayMidnight.setHours(0, 0, 0, 0);
-      const yesterdayMsSinceMidnight = yesterday - yesterdayMidnight;
+      const yesterdayMsSinceMidnight = yesterday.getTime() - yesterdayMidnight.getTime();
       return todayMsSinceMidnight - yesterdayMsSinceMidnight;
     }
     const sunriseDeltaMs = delta(
@@ -1116,7 +1117,12 @@
     });
   }
   async function delay(ms) {
-    return new Promise((resolve) => Timer.schedule(ms, false, resolve));
+    return new Promise(
+      (resolve) => Timer.schedule(ms, false, () => resolve(null))
+    );
+  }
+  function errorMessage(e) {
+    return e instanceof Error ? e.message : String(e);
   }
   async function log(message) {
     console.log(message);

@@ -34,6 +34,6 @@ TODO actually good instructions, but you essentially need to copy
    having to access them on-device, change the `LOG_URL` env var in `.env` to
    your desired endpoint. A simple server that just prints everything POSTed
    to it is included and can be started with `node log-server.mjs`.
-6. Run `npm run dev`, which will watch for changes to `main.mjs` and build to
+6. Run `npm run dev`, which will watch for changes to `main.ts` and build to
    `dist/Soluna (Dev).mjs`
 7. Run `npm run build` to write a production build to `dist/Soluna.mjs`

@@ -114,7 +114,14 @@ async function buildWidget() {
 // GEOLOCATION //
 /////////////////
 
-async function getLocationInfo() {
+type LocationInfo = {
+  latitude: number;
+  longitude: number;
+  location: Location.GeocodeSummary | undefined;
+  locationStr: string;
+};
+
+async function getLocationInfo(): Promise<LocationInfo> {
   // Try looking up location info normally, but race with a timeout
   let locationInfo = await Promise.race([
     lookupLocationInfo(),
@@ -133,11 +140,13 @@ async function getLocationInfo() {
     }
   }
 
+  if (!locationInfo) throw new Error("Could not determine location");
+
   return locationInfo;
 }
 
 // Does an actual location lookup using the Scriptable/iOS geolocation API
-async function lookupLocationInfo() {
+async function lookupLocationInfo(): Promise<LocationInfo | null> {
   try {
     Location.setAccuracyToThreeKilometers();
     const { latitude, longitude } = await Location.current();
@@ -157,12 +166,12 @@ async function lookupLocationInfo() {
     // because we can fall back to cached location when this happens. Seems to happen more
     // frequently when the widget tries to refresh while the phone is sleeping. Happens maybe ~10%
     // of the time.
-    log(`Error looking up location: ${e.message}`);
+    log(`Error looking up location: ${errorMessage(e)}`);
     return null;
   }
 }
 
-function getCachedLocationInfo() {
+function getCachedLocationInfo(): LocationInfo | null {
   try {
     const locationInfo = JSON.parse(
       LOCAL_FILE_MANAGER.readString(LOCATION_CACHE_FILE_PATH),
@@ -178,13 +187,13 @@ function getCachedLocationInfo() {
       );
     }
   } catch (e) {
-    log(`Error reading cached location: ${e.message}`);
+    log(`Error reading cached location: ${errorMessage(e)}`);
   }
 
   return null;
 }
 
-function cacheLocationInfo(locationInfo) {
+function cacheLocationInfo(locationInfo: LocationInfo) {
   LOCAL_FILE_MANAGER.writeString(
     LOCATION_CACHE_FILE_PATH,
     JSON.stringify({
@@ -199,13 +208,13 @@ function cacheLocationInfo(locationInfo) {
 // CALCULATIONS //
 //////////////////
 
-function getSunMoonInfo(date, lat, lng) {
+function getSunMoonInfo(date: Date, lat: number, lng: number) {
   // Time padding
-  const p = (num) => num.toString().padStart(2, "0");
+  const p = (num: number) => num.toString().padStart(2, "0");
 
   // SunCalc returns NaN instead of a Date when the moon doesn't rise/set on a
   // given day, which happens at high latitudes
-  const moonTimeStr = (time) =>
+  const moonTimeStr = (time: Date | number) =>
     time instanceof Date
       ? p(time.getHours()) + ":" + p(time.getMinutes())
       : "--:--";
@@ -218,7 +227,7 @@ function getSunMoonInfo(date, lat, lng) {
   const sunsetStr = p(sunset.getHours()) + ":" + p(sunset.getMinutes());
 
   // Day length
-  const dayLengthMs = sunset - sunrise;
+  const dayLengthMs = sunset.getTime() - sunrise.getTime();
   const dayLengthStr = lengthMsToHHMM(dayLengthMs);
 
   // Moon times
@@ -256,18 +265,24 @@ function getSunMoonInfo(date, lat, lng) {
   };
 }
 
-function getDeltas(sunMoonInfo, yesterdaySunMoonInfo) {
+type SunMoonInfo = ReturnType<typeof getSunMoonInfo>;
+
+function getDeltas(
+  sunMoonInfo: SunMoonInfo,
+  yesterdaySunMoonInfo: SunMoonInfo,
+) {
   const dayDeltaMs = sunMoonInfo.dayLengthMs - yesterdaySunMoonInfo.dayLengthMs;
   const dayDeltaMsStr = lengthMsToDeltaStr(dayDeltaMs);
 
-  function delta(today, yesterday) {
+  function delta(today: Date, yesterday: Date) {
     const todayMidnight = new Date(today);
     todayMidnight.setHours(0, 0, 0, 0);
-    const todayMsSinceMidnight = today - todayMidnight;
+    const todayMsSinceMidnight = today.getTime() - todayMidnight.getTime();
 
     const yesterdayMidnight = new Date(yesterday);
     yesterdayMidnight.setHours(0, 0, 0, 0);
-    const yesterdayMsSinceMidnight = yesterday - yesterdayMidnight;
+    const yesterdayMsSinceMidnight =
+      yesterday.getTime() - yesterdayMidnight.getTime();
 
     return todayMsSinceMidnight - yesterdayMsSinceMidnight;
   }
@@ -291,7 +306,7 @@ function getDeltas(sunMoonInfo, yesterdaySunMoonInfo) {
   };
 }
 
-function getYearlyDaylightInfo(latitude, longitude) {
+function getYearlyDaylightInfo(latitude: number, longitude: number) {
   // Find min/max daylight
   let minMs = Infinity;
   let maxMs = -Infinity;
@@ -320,13 +335,13 @@ function getYearlyDaylightInfo(latitude, longitude) {
 // UTIL //
 //////////
 
-function lengthMsToHHMM(lengthMs) {
+function lengthMsToHHMM(lengthMs: number) {
   return format(new Date(lengthMs), `HH"h" mm"m"`, {
     timeZone: "Etc/Utc",
   });
 }
 
-function lengthMsToDeltaStr(lengthMs) {
+function lengthMsToDeltaStr(lengthMs: number) {
   const negative = lengthMs < 0;
   const sign = negative ? "-" : "+";
 
@@ -343,11 +358,17 @@ function lengthMsToDeltaStr(lengthMs) {
 }
 
 // Note that there is no setTimeout in this environment
-async function delay(ms) {
-  return new Promise((resolve) => Timer.schedule(ms, false, resolve));
+async function delay(ms: number): Promise<null> {
+  return new Promise((resolve) =>
+    Timer.schedule(ms, false, () => resolve(null)),
+  );
 }
 
-async function log(message) {
+function errorMessage(e: unknown) {
+  return e instanceof Error ? e.message : String(e);
+}
+
+async function log(message: unknown) {
   console.log(message);
 
   if (DEVELOPMENT && process.env.LOG_URL) {
