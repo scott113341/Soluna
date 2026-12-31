@@ -25,8 +25,9 @@ const LOCATION_CACHE_VERSION = 1;
 (async () => {
   try {
     const widget = await buildWidget();
-    widget.presentMedium();
     Script.setWidget(widget);
+    // Only show the preview when running in the app
+    if (!config.runsInWidget) await widget.presentMedium();
     Script.complete();
   } catch (e) {
     console.log(e);

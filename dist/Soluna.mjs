@@ -875,7 +875,7 @@
     }
     return padIf(["m", "s"].includes(type) && value === "2-digit", Intl.DateTimeFormat(locale, options).format(date), 2);
   }
-  function format(date, pattern, config) {
+  function format(date, pattern, config2) {
     return pattern.split(ESCAPE_REGEX).filter(function(sub) {
       return sub !== void 0;
     }).map(function(sub, index) {
@@ -884,7 +884,7 @@
       }
       return sub.replace(PATTERN_REGEX, function(match) {
         var type = match.charAt(0);
-        return formatType(date, type, match.length, config) || match;
+        return formatType(date, type, match.length, config2) || match;
       });
     }).join("");
   }
@@ -901,8 +901,8 @@
   (async () => {
     try {
       const widget = await buildWidget();
-      widget.presentMedium();
       Script.setWidget(widget);
+      if (!config.runsInWidget) await widget.presentMedium();
       Script.complete();
     } catch (e) {
       console.log(e);
