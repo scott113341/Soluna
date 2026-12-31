@@ -203,6 +203,13 @@ function getSunMoonInfo(date, lat, lng) {
   // Time padding
   const p = (num) => num.toString().padStart(2, "0");
 
+  // SunCalc returns NaN instead of a Date when the moon doesn't rise/set on a
+  // given day, which happens at high latitudes
+  const moonTimeStr = (time) =>
+    time instanceof Date
+      ? p(time.getHours()) + ":" + p(time.getMinutes())
+      : "--:--";
+
   // Sun
   const st = SunCalc.getSunTimes(date, lat, lng);
   const sunrise = st.sunriseStart.value;
@@ -216,8 +223,8 @@ function getSunMoonInfo(date, lat, lng) {
 
   // Moon times
   const mt = SunCalc.getMoonTimes(date, lat, lng, false);
-  const moonriseStr = p(mt.rise.getHours()) + ":" + p(mt.rise.getMinutes());
-  const moonsetStr = p(mt.set.getHours()) + ":" + p(mt.set.getMinutes());
+  const moonriseStr = moonTimeStr(mt.rise);
+  const moonsetStr = moonTimeStr(mt.set);
 
   // Moon phase
   const mp = SunCalc.getMoonIllumination(date.valueOf());

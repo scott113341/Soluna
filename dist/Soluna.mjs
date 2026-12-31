@@ -1017,6 +1017,7 @@
   }
   function getSunMoonInfo(date, lat, lng) {
     const p = (num) => num.toString().padStart(2, "0");
+    const moonTimeStr = (time) => time instanceof Date ? p(time.getHours()) + ":" + p(time.getMinutes()) : "--:--";
     const st = import_suncalc3.default.getSunTimes(date, lat, lng);
     const sunrise = st.sunriseStart.value;
     const sunset = st.sunsetEnd.value;
@@ -1025,8 +1026,8 @@
     const dayLengthMs = sunset - sunrise;
     const dayLengthStr = lengthMsToHHMM(dayLengthMs);
     const mt = import_suncalc3.default.getMoonTimes(date, lat, lng, false);
-    const moonriseStr = p(mt.rise.getHours()) + ":" + p(mt.rise.getMinutes());
-    const moonsetStr = p(mt.set.getHours()) + ":" + p(mt.set.getMinutes());
+    const moonriseStr = moonTimeStr(mt.rise);
+    const moonsetStr = moonTimeStr(mt.set);
     const mp = import_suncalc3.default.getMoonIllumination(date.valueOf());
     let moonEmoji = mp.phase.emoji;
     if (moonEmoji === "\u{1F31A}") moonEmoji = "\u{1F311}";
