@@ -1032,6 +1032,9 @@
     let moonEmoji = mp.phase.emoji;
     if (moonEmoji === "\u{1F31A}") moonEmoji = "\u{1F311}";
     if (moonEmoji === "\u{1F31D}") moonEmoji = "\u{1F315}";
+    let moonPhase = mp.phase.name;
+    if (moonPhase === "First Quarter") moonPhase = "Waxing Half";
+    if (moonPhase === "third Quarter") moonPhase = "Waning Half";
     return {
       sunrise,
       sunriseStr,
@@ -1044,7 +1047,7 @@
       moonset: mt.set,
       moonsetStr,
       moonFraction: mp.fraction,
-      moonPhase: mp.phase.name,
+      moonPhase,
       moonEmoji
     };
   }

@@ -234,6 +234,11 @@ function getSunMoonInfo(date, lat, lng) {
   if (moonEmoji === "🌚") moonEmoji = "🌑";
   if (moonEmoji === "🌝") moonEmoji = "🌕";
 
+  // Use "half" names instead of "quarter" ones
+  let moonPhase = mp.phase.name;
+  if (moonPhase === "First Quarter") moonPhase = "Waxing Half";
+  if (moonPhase === "third Quarter") moonPhase = "Waning Half";
+
   return {
     sunrise,
     sunriseStr,
@@ -246,7 +251,7 @@ function getSunMoonInfo(date, lat, lng) {
     moonset: mt.set,
     moonsetStr,
     moonFraction: mp.fraction,
-    moonPhase: mp.phase.name,
+    moonPhase,
     moonEmoji,
   };
 }
