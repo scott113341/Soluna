@@ -2,11 +2,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const THIS_FILE = fileURLToPath(import.meta.url);
-export const OUTPUT_DIR_PATH = path.resolve(
-  path.dirname(THIS_FILE),
-  "..",
-  "dist",
-);
+export const OUTPUT_DIR_PATH = path.resolve(path.dirname(THIS_FILE), "..", "dist");
 
 export const ESBUILD_ENTRY = "./main.ts";
 

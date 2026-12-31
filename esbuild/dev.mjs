@@ -4,11 +4,7 @@ import "dotenv/config";
 import fs from "node:fs/promises";
 import path from "node:path";
 import * as esbuild from "esbuild";
-import {
-  OUTPUT_DIR_PATH,
-  getScriptableBanner,
-  ESBUILD_ENTRY,
-} from "./common.mjs";
+import { OUTPUT_DIR_PATH, getScriptableBanner, ESBUILD_ENTRY } from "./common.mjs";
 
 const OUTPUT_FILE_NAME = "Soluna (Dev).mjs";
 const OUTPUT_FILE_PATH = path.join(OUTPUT_DIR_PATH, OUTPUT_FILE_NAME);
@@ -28,9 +24,7 @@ let ctx = await esbuild.context({
   },
   define: {
     "process.env.NODE_ENV": '"development"',
-    "process.env.LOG_URL": process.env.LOG_URL
-      ? `"${process.env.LOG_URL}"`
-      : "null",
+    "process.env.LOG_URL": process.env.LOG_URL ? `"${process.env.LOG_URL}"` : "null",
   },
   minify: false,
   plugins: [
@@ -41,9 +35,7 @@ let ctx = await esbuild.context({
           console.log(`Built with ${result.errors.length} errors`);
           if (COPY_BUILD_TO_ICLOUD) {
             await fs.copyFile(OUTPUT_FILE_PATH, ICLOUD_SCRIPTABLE_FILE_PATH);
-            console.log(
-              `Copied ${OUTPUT_FILE_PATH} to ${ICLOUD_SCRIPTABLE_FILE_PATH}`,
-            );
+            console.log(`Copied ${OUTPUT_FILE_PATH} to ${ICLOUD_SCRIPTABLE_FILE_PATH}`);
           }
         });
       },

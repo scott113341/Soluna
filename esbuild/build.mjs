@@ -1,11 +1,7 @@
 #!/usr/bin/env node
 
 import * as esbuild from "esbuild";
-import {
-  OUTPUT_DIR_PATH,
-  getScriptableBanner,
-  ESBUILD_ENTRY,
-} from "./common.mjs";
+import { OUTPUT_DIR_PATH, getScriptableBanner, ESBUILD_ENTRY } from "./common.mjs";
 import path from "node:path";
 
 const OUTPUT_FILE_NAME = "Soluna.mjs";
@@ -20,7 +16,6 @@ const result = await esbuild.build({
   },
   define: {
     "process.env.NODE_ENV": '"production"',
-    // Only the development build sends logs, so keep the URL out of this one
     "process.env.LOG_URL": "null",
   },
   minify: false,

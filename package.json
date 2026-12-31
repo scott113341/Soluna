@@ -3,17 +3,19 @@
   "scripts": {
     "build": "./esbuild/build.mjs",
     "dev": "./esbuild/dev.mjs",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check"
   },
   "dependencies": {
     "dotenv": "^16.4.7",
     "esbuild": "^0.25.1",
-    "prettier": "^3.4.2",
     "small-date": "^2.0.1",
     "suncalc3": "^2.0.5"
   },
   "devDependencies": {
     "@types/scriptable-ios": "^1.7.9",
+    "oxfmt": "^0.85.0",
     "typescript": "^7.1.2"
   }
 }

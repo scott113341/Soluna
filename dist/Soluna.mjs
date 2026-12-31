@@ -918,10 +918,7 @@
       sunMoonInfo,
       yesterdaySunMoonInfo
     );
-    const { minMs, minStr, maxMs, maxStr } = getYearlyDaylightInfo(
-      latitude,
-      longitude
-    );
+    const { minMs, minStr, maxMs, maxStr } = getYearlyDaylightInfo(latitude, longitude);
     const percentProgress = (sunMoonInfo.dayLengthMs - minMs) / (maxMs - minMs);
     const percentProgressStr = (percentProgress * 100).toPrecision(3).toString() + "%";
     const widget = new ListWidget();
@@ -934,9 +931,7 @@
       stack.addText(`Sunset:  ${sunMoonInfo.sunsetStr}   (${sunsetDeltaStr})`)
     ].forEach((text) => text.font = monoFont);
     stack.addSpacer(8);
-    const minMaxProgressText = stack.addText(
-      `${minStr} - ${maxStr} (${percentProgressStr})`
-    );
+    const minMaxProgressText = stack.addText(`${minStr} - ${maxStr} (${percentProgressStr})`);
     minMaxProgressText.font = Font.systemFont(14);
     const moonData = [
       sunMoonInfo.moonEmoji,
@@ -958,10 +953,7 @@
     return widget;
   }
   async function getLocationInfo() {
-    let locationInfo = await Promise.race([
-      lookupLocationInfo(),
-      delay(LOCATION_TIMEOUT_MS)
-    ]);
+    let locationInfo = await Promise.race([lookupLocationInfo(), delay(LOCATION_TIMEOUT_MS)]);
     if (!locationInfo) {
       log(`Fell back to cached location after ${LOCATION_TIMEOUT_MS}ms`);
       locationInfo = getCachedLocationInfo();
@@ -990,9 +982,7 @@
   }
   function getCachedLocationInfo() {
     try {
-      const locationInfo = JSON.parse(
-        LOCAL_FILE_MANAGER.readString(LOCATION_CACHE_FILE_PATH)
-      );
+      const locationInfo = JSON.parse(LOCAL_FILE_MANAGER.readString(LOCATION_CACHE_FILE_PATH));
       log({ locationInfo, LOCATION_CACHE_VERSION });
       if (locationInfo.version === LOCATION_CACHE_VERSION) {
         return locationInfo;
@@ -1064,10 +1054,7 @@
       const yesterdayMsSinceMidnight = yesterday.getTime() - yesterdayMidnight.getTime();
       return todayMsSinceMidnight - yesterdayMsSinceMidnight;
     }
-    const sunriseDeltaMs = delta(
-      sunMoonInfo.sunrise,
-      yesterdaySunMoonInfo.sunrise
-    );
+    const sunriseDeltaMs = delta(sunMoonInfo.sunrise, yesterdaySunMoonInfo.sunrise);
     const sunriseDeltaStr = lengthMsToDeltaStr(sunriseDeltaMs);
     const sunsetDeltaMs = delta(sunMoonInfo.sunset, yesterdaySunMoonInfo.sunset);
     const sunsetDeltaStr = lengthMsToDeltaStr(sunsetDeltaMs);
@@ -1117,9 +1104,7 @@
     });
   }
   async function delay(ms) {
-    return new Promise(
-      (resolve) => Timer.schedule(ms, false, () => resolve(null))
-    );
+    return new Promise((resolve) => Timer.schedule(ms, false, () => resolve(null)));
   }
   function errorMessage(e) {
     return e instanceof Error ? e.message : String(e);

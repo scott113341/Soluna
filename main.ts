@@ -15,8 +15,7 @@ const LOCAL_FILE_MANAGER = FileManager.local();
 const CACHE_DIR = LOCAL_FILE_MANAGER.cacheDirectory();
 
 const LOCATION_TIMEOUT_MS = 5000;
-const LOCATION_CACHE_FILE_PATH =
-  CACHE_DIR + `/soluna.${ENVIRONMENT}.location.json`;
+const LOCATION_CACHE_FILE_PATH = CACHE_DIR + `/soluna.${ENVIRONMENT}.location.json`;
 const LOCATION_CACHE_VERSION = 1;
 
 //////////
@@ -55,15 +54,11 @@ async function buildWidget() {
   );
 
   // Get yearly daylight min/max
-  const { minMs, minStr, maxMs, maxStr } = getYearlyDaylightInfo(
-    latitude,
-    longitude,
-  );
+  const { minMs, minStr, maxMs, maxStr } = getYearlyDaylightInfo(latitude, longitude);
 
   // Find current "percent progress" between yearly daylight min/max
   const percentProgress = (sunMoonInfo.dayLengthMs - minMs) / (maxMs - minMs);
-  const percentProgressStr =
-    (percentProgress * 100).toPrecision(3).toString() + "%";
+  const percentProgressStr = (percentProgress * 100).toPrecision(3).toString() + "%";
 
   //////////////////
   // BUILD WIDGET //
@@ -82,9 +77,7 @@ async function buildWidget() {
 
   stack.addSpacer(8);
 
-  const minMaxProgressText = stack.addText(
-    `${minStr} - ${maxStr} (${percentProgressStr})`,
-  );
+  const minMaxProgressText = stack.addText(`${minStr} - ${maxStr} (${percentProgressStr})`);
   minMaxProgressText.font = Font.systemFont(14);
 
   const moonData = [
@@ -123,10 +116,7 @@ type LocationInfo = {
 
 async function getLocationInfo(): Promise<LocationInfo> {
   // Try looking up location info normally, but race with a timeout
-  let locationInfo = await Promise.race([
-    lookupLocationInfo(),
-    delay(LOCATION_TIMEOUT_MS),
-  ]);
+  let locationInfo = await Promise.race([lookupLocationInfo(), delay(LOCATION_TIMEOUT_MS)]);
 
   // Get location from cache if timeout was reached
   if (!locationInfo) {
@@ -173,9 +163,7 @@ async function lookupLocationInfo(): Promise<LocationInfo | null> {
 
 function getCachedLocationInfo(): LocationInfo | null {
   try {
-    const locationInfo = JSON.parse(
-      LOCAL_FILE_MANAGER.readString(LOCATION_CACHE_FILE_PATH),
-    );
+    const locationInfo = JSON.parse(LOCAL_FILE_MANAGER.readString(LOCATION_CACHE_FILE_PATH));
 
     log({ locationInfo, LOCATION_CACHE_VERSION });
 
@@ -215,9 +203,7 @@ function getSunMoonInfo(date: Date, lat: number, lng: number) {
   // SunCalc returns NaN instead of a Date when the moon doesn't rise/set on a
   // given day, which happens at high latitudes
   const moonTimeStr = (time: Date | number) =>
-    time instanceof Date
-      ? p(time.getHours()) + ":" + p(time.getMinutes())
-      : "--:--";
+    time instanceof Date ? p(time.getHours()) + ":" + p(time.getMinutes()) : "--:--";
 
   // Sun
   const st = SunCalc.getSunTimes(date, lat, lng);
@@ -267,10 +253,7 @@ function getSunMoonInfo(date: Date, lat: number, lng: number) {
 
 type SunMoonInfo = ReturnType<typeof getSunMoonInfo>;
 
-function getDeltas(
-  sunMoonInfo: SunMoonInfo,
-  yesterdaySunMoonInfo: SunMoonInfo,
-) {
+function getDeltas(sunMoonInfo: SunMoonInfo, yesterdaySunMoonInfo: SunMoonInfo) {
   const dayDeltaMs = sunMoonInfo.dayLengthMs - yesterdaySunMoonInfo.dayLengthMs;
   const dayDeltaMsStr = lengthMsToDeltaStr(dayDeltaMs);
 
@@ -281,16 +264,12 @@ function getDeltas(
 
     const yesterdayMidnight = new Date(yesterday);
     yesterdayMidnight.setHours(0, 0, 0, 0);
-    const yesterdayMsSinceMidnight =
-      yesterday.getTime() - yesterdayMidnight.getTime();
+    const yesterdayMsSinceMidnight = yesterday.getTime() - yesterdayMidnight.getTime();
 
     return todayMsSinceMidnight - yesterdayMsSinceMidnight;
   }
 
-  const sunriseDeltaMs = delta(
-    sunMoonInfo.sunrise,
-    yesterdaySunMoonInfo.sunrise,
-  );
+  const sunriseDeltaMs = delta(sunMoonInfo.sunrise, yesterdaySunMoonInfo.sunrise);
   const sunriseDeltaStr = lengthMsToDeltaStr(sunriseDeltaMs);
 
   const sunsetDeltaMs = delta(sunMoonInfo.sunset, yesterdaySunMoonInfo.sunset);
@@ -359,9 +338,7 @@ function lengthMsToDeltaStr(lengthMs: number) {
 
 // Note that there is no setTimeout in this environment
 async function delay(ms: number): Promise<null> {
-  return new Promise((resolve) =>
-    Timer.schedule(ms, false, () => resolve(null)),
-  );
+  return new Promise((resolve) => Timer.schedule(ms, false, () => resolve(null)));
 }
 
 function errorMessage(e: unknown) {
