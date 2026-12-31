@@ -1116,9 +1116,9 @@
   }
   async function log(message) {
     console.log(message);
-    if (DEVELOPMENT && "http://192.168.2.14:3000") {
+    if (DEVELOPMENT && null) {
       try {
-        const req = new Request("http://192.168.2.14:3000");
+        const req = new Request(null);
         req.method = "POST";
         req.body = JSON.stringify(message);
         await req.loadString();

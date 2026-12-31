@@ -1,6 +1,5 @@
 #!/usr/bin/env node
 
-import "dotenv/config";
 import * as esbuild from "esbuild";
 import {
   OUTPUT_DIR_PATH,
@@ -21,9 +20,8 @@ const result = await esbuild.build({
   },
   define: {
     "process.env.NODE_ENV": '"production"',
-    "process.env.LOG_URL": process.env.LOG_URL
-      ? `"${process.env.LOG_URL}"`
-      : "null",
+    // Only the development build sends logs, so keep the URL out of this one
+    "process.env.LOG_URL": "null",
   },
   minify: false,
 });
